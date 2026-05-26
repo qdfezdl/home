@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张三万天 - 个人主页</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 30%, #16213e 70%, #0f0f1a 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 20%, rgba(100, 130, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(200, 100, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(100, 200, 255, 0.04) 0%, transparent 60%);
+    animation: bgShift 20s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(1%, -1%); }
+    66% { transform: translate(-1%, 1%); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 50px 40px 40px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 40px;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.35);
+  }
+
+  .name {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .tagline {
+    font-size: 14px;
+    color: rgba(148, 163, 184, 0.8);
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .social-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .social-btn.bilibili:hover { border-color: rgba(251, 114, 153, 0.6); background: rgba(251, 114, 153, 0.12); }
+  .social-btn.xiaohongshu:hover { border-color: rgba(255, 80, 80, 0.6); background: rgba(255, 80, 80, 0.12); }
+  .social-btn.douyin:hover { border-color: rgba(0, 0, 0, 0.6); background: rgba(255, 255, 255, 0.12); }
+
+  .qr-item img { cursor: pointer; }
+
+  .zoom-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: fadeIn 0.2s ease;
+  }
+  .zoom-overlay.active { display: flex; }
+  .zoom-overlay img {
+    max-width: 80vw;
+    max-height: 80vh;
+    border-radius: 16px;
+    background: #fff;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    animation: zoomIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+  .social-btn .icon { font-size: 18px; }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    margin: 0 auto 36px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    color: rgba(148, 163, 184, 0.7);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .qr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .qr-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    padding: 16px 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.3s ease;
+  }
+
+  .qr-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .qr-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+
+  .qr-item .label {
+    font-size: 12px;
+    color: rgba(203, 213, 225, 0.8);
+    letter-spacing: 1px;
+  }
+
+  .footer {
+    margin-top: 30px;
+    font-size: 12px;
+    color: rgba(148, 163, 184, 0.4);
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 36px 24px 28px; }
+    .qr-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .qr-item { padding: 12px 6px 10px; }
+    .qr-item .label { font-size: 10px; }
+    .name { font-size: 24px; }
+    .social-btn { padding: 8px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="avatar">张</div>
+  <h1 class="name">张三万天</h1>
+  <p class="tagline">B站 · 小红书 · 抖音 ｜ 三网同号</p>
+
+  <div class="social-links">
+    <a href="https://space.bilibili.com/" target="_blank" class="social-btn bilibili">
+      <span class="icon">📺</span> B站
+    </a>
+    <a href="https://www.xiaohongshu.com/user/profile/" target="_blank" class="social-btn xiaohongshu">
+      <span class="icon">📖</span> 小红书
+    </a>
+    <a href="https://www.douyin.com/user/" target="_blank" class="social-btn douyin">
+      <span class="icon">🎵</span> 抖音
+    </a>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-title">扫码联系 / 加群</p>
+
+  <div class="qr-grid">
+    <div class="qr-item">
+      <img src="images/微信联系码.jpg" alt="微信联系二维码">
+      <div class="label">微信联系</div>
+    </div>
+    <div class="qr-item">
+      <img src="images/微信群码.jpg" alt="微信群二维码">
+      <div class="label">微信群</div>
+    </div>
+    <div class="qr-item">
+      <img src="images/QQ群码.jpg" alt="QQ群二维码">
+      <div class="label">QQ群</div>
+    </div>
+  </div>
+
+  <p class="footer">扫码或搜索「张三万天」找到我</p>
+</div>
+
+<div class="zoom-overlay" id="zoomOverlay" onclick="this.classList.remove('active')">
+  <img id="zoomImg" src="" alt="放大预览">
+</div>
+
+<script>
+document.querySelectorAll('.qr-item img').forEach(img => {
+  img.addEventListener('click', e => {
+    e.stopPropagation();
+    document.getElementById('zoomImg').src = img.src;
+    document.getElementById('zoomOverlay').classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
